@@ -88,6 +88,15 @@
   .card-head h3{margin:0;font-size:15px;color:var(--teal-dark);}
   .card-body{padding:16px;}
   .caret{color:var(--teal-dark);cursor:pointer;}
+  #recipientSearchPanel > summary{cursor:pointer;list-style:none;}
+  #recipientSearchPanel > summary::-webkit-details-marker{display:none;}
+  #recipientSearchPanel:not([open]) > summary{border-bottom:0;}
+  #recipientSearchPanel[open] > summary .caret{transform:rotate(180deg);}
+  .recipient-page-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .recipient-page-controls label{margin:0;}
+  .recipient-page-controls select{width:auto;}
+  .recipient-pagination{justify-content:center;align-items:center;margin-top:12px;}
+  .recipient-pagination .btn:disabled{opacity:.55;cursor:not-allowed;}
 
   label{display:block;font-size:12.5px;color:var(--text-soft);margin-bottom:6px;font-weight:700;}
   input[type=text],input[type=number],select{
@@ -280,6 +289,8 @@
     padding:9px 0;border-bottom:1px dashed #eef1f2;
   }
   .cf-row:last-child{border-bottom:none;}
+  .cf-group{border:1px solid var(--border);border-radius:6px;padding:2px 14px 12px;margin:8px 0;background:#fbfdfd;}
+  .cf-group-title{margin:10px 0 6px;font-size:12.5px;font-weight:700;color:var(--teal-dark);}
   .cf-label{font-size:13px;color:var(--text);min-width:260px;}
   .cf-label-with-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px;}
   .cf-detail-btn{padding:4px 9px;font-size:12px;}
@@ -389,6 +400,20 @@
   }
   .track-box .fname{font-size:12px;color:var(--text-soft);margin-top:6px;word-break:break-all;}
   .track-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  #uploadModal .dual-track{grid-template-columns:1fr;}
+  .file-links{display:flex;flex-direction:column;gap:3px;}
+  .file-links a{word-break:break-all;}
+  .modal-box .btn:disabled{opacity:.55;cursor:not-allowed;}
+  .drop-zone{border:1.5px dashed #9fb8bd;border-radius:6px;padding:16px 12px;text-align:center;font-size:12.5px;color:var(--text-soft);background:#fff;cursor:pointer;}
+  .drop-zone:focus-visible,.drop-zone.dragging{border-color:var(--teal);background:var(--teal-light);outline:none;}
+  .drop-zone[aria-disabled="true"]{opacity:.55;cursor:not-allowed;}
+  .drop-files{list-style:none;margin:8px 0 0;padding:0;font-size:12px;}
+  .drop-files li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);word-break:break-all;}
+  .drop-error{color:#c0392b;font-size:12px;margin:6px 0 0;}
+  .drop-error:empty{display:none;}
+  .ocr-upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;}
+  .ocr-upload-grid h6{margin:0 0 6px;font-size:12.5px;color:var(--teal-dark);}
+  @media(max-width:760px){.ocr-upload-grid{grid-template-columns:1fr;}}
   .add-recipient-card{border:1px dashed #b9c8cc;background:#fafcfc;}
   .status-pending{color:var(--amber);font-weight:700;}
   .status-done{color:#1f8a53;font-weight:700;}
@@ -423,7 +448,6 @@
     <button class="back-btn" type="button">‹ 回列表</button>
   </div>
 
-  <div class="office-scope-banner"><b>公所端作業平台</b>｜登入單位：新竹市東區公所｜資料範圍：僅顯示本所轄內行政區資料</div>
   <ul class="tabs">
     <li class="new active" data-tab="t3">1. 回饋金額試算</li>
     <li data-tab="t2">2. 回饋範圍公告</li>
@@ -1045,18 +1069,18 @@
 
         <div class="cf-list">
           <div class="cf-row">
-           <span class="cf-label">115年度礦產權利金總額</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">100,000,000</span><span class="cf-unit">元</span></span>
+           <span class="cf-label">前年度實收礦產權利金總額</span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly" id="trialRoyalty">100,000,000</span><span class="cf-unit">元</span></span>
           </div>
           <div class="cf-row">
             <span class="cf-label">提撥比例</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">50</span><span class="cf-unit">%</span></span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly" id="trialContribution">50</span><span class="cf-unit">%</span></span>
           </div>
           <div class="cf-row">
             <span class="cf-label">本年度回饋金總額</span>
             <span class="cf-value-wrap">
-              <span class="cf-pill cf-computed">50,000,000</span><span class="cf-unit">元</span>
-              <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
+              <span class="cf-pill cf-computed" id="trialBudget">50,000,000</span><span class="cf-unit">元</span>
+              <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" step="1" id="trialBudgetAdjustment" aria-label="回饋金總額微調試算" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
             </span>
           </div>
           <div class="cf-row">
@@ -1064,19 +1088,38 @@
             <span class="cf-value-wrap"><span class="cf-pill cf-readonly">5</span><span class="cf-unit">場</span></span>
           </div>
           <div class="cf-row">
-            <span class="cf-label">礦業權(井位)所在鄉鎮市區總數</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">18</span><span class="cf-unit">區</span></span>
+            <span class="cf-label">回饋範圍之公所總數</span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly" id="trialOfficeCount">5</span><span class="cf-unit">所</span></span>
           </div>
           <div class="cf-row">
-            <span class="cf-label">公所行政作業費比率</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">15</span><span class="cf-unit">%</span></span>
+            <span class="cf-label">全國礦業用地（井位）重複村（里）總次數</span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly" id="trialOverlapCount">8</span><span class="cf-unit">次</span></span>
           </div>
-          <div class="cf-row">
-            <span class="cf-label">公所行政作業費（15%）</span>
-            <span class="cf-value-wrap">
-              <span class="cf-pill cf-computed">7,500,000</span><span class="cf-unit">元</span>
-              <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
-            </span>
+          <div class="cf-group">
+            <div class="cf-row">
+              <span class="cf-label">公所行政作業費比率</span>
+              <span class="cf-value-wrap"><span class="cf-pill cf-readonly">15</span><span class="cf-unit">%</span></span>
+            </div>
+            <div class="cf-row">
+              <span class="cf-label">公所行政作業費（15%）</span>
+              <span class="cf-value-wrap">
+                <span class="cf-pill cf-computed" id="trialOffice">7,500,000</span><span class="cf-unit">元</span>
+                <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" step="1" id="trialOfficeAdjustment" aria-label="公所分配總額微調試算" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
+              </span>
+            </div>
+                <div class="cf-group-title">公所回饋人數級距與加放行政作業費</div>
+            <table class="table-ui bonus-table">
+              <thead><tr><th class="col-num">人數級距</th><th>回饋範圍人數</th><th class="col-num">符合公所數量</th><th class="col-num">加放行政作業費</th></tr></thead>
+              <tbody>
+                <tr><td class="col-num">0</td><td>1 至 4,999</td><td class="col-num">3</td><td class="col-num">0</td></tr>
+                <tr><td class="col-num">1</td><td>5,000 至 9,999</td><td class="col-num">1</td><td class="col-num">100,000</td></tr>
+                <tr><td class="col-num">2</td><td>10,000 至 14,999</td><td class="col-num">0</td><td class="col-num">200,000</td></tr>
+                <tr><td class="col-num">3</td><td>15,000 至 19,999</td><td class="col-num">0</td><td class="col-num">300,000</td></tr>
+                <tr><td class="col-num">4</td><td>20,000 至 25,000</td><td class="col-num">1</td><td class="col-num">400,000</td></tr>
+              </tbody>
+              <tfoot><tr class="total-row"><td>合計</td><td></td><td class="col-num">5</td><td class="col-num">NT$ 500,000</td></tr></tfoot>
+            </table>
+            <p class="hint">回饋範圍人數為各公所第一類及第二類回饋範圍設籍人數合計；合計列為加放行政作業費總額（各級距加放金額 × 符合公所數量）。</p>
           </div>
           <div class="cf-row">
             <span class="cf-label">回饋金受領人回饋比率</span>
@@ -1085,8 +1128,8 @@
           <div class="cf-row">
             <span class="cf-label">回饋金受領人總金額（85%）</span>
             <span class="cf-value-wrap">
-              <span class="cf-pill cf-computed">42,500,000</span><span class="cf-unit">元</span>
-              <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
+              <span class="cf-pill cf-computed" id="trialRecipient">42,500,000</span><span class="cf-unit">元</span>
+              <span class="cf-adjust"><span class="cf-adjust-label">微調試算</span><input type="number" step="1" id="trialRecipientAdjustment" aria-label="受領人分配總額微調試算" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
             </span>
           </div>
           <div class="cf-row">
@@ -1098,19 +1141,19 @@
             <span class="cf-value-wrap"><span class="cf-pill cf-readonly">20</span><span class="cf-unit">%</span></span>
           </div>
           <div class="cf-row">
-            <span class="cf-label">第一類回饋比率</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">80</span><span class="cf-unit">%</span></span>
+            <span class="cf-label">第一類回饋範圍分配比率</span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">70</span><span class="cf-unit">%</span></span>
           </div>
           <div class="cf-row">
-            <span class="cf-label">第二類回饋比率</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">20</span><span class="cf-unit">%</span></span>
+            <span class="cf-label">第二類回饋範圍分配比率</span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">30</span><span class="cf-unit">%</span></span>
           </div>
           <div class="cf-row">
             <span class="cf-label cf-label-with-action">
-              <span>回饋金受領人總數<span class="cf-sub">（戶政機關之設籍名冊）</span></span>
+              <span>回饋金受領人總數<span class="cf-sub">（戶政機關之設籍名冊，試算依類別加總）</span></span>
               <button type="button" class="btn btn-outline btn-sm cf-detail-btn" onclick="toggleRegisterDetail(this)">查看村里設籍人數清單</button>
             </span>
-            <span class="cf-value-wrap"><input type="number" class="cf-input" id="t3RegisterCount" value="39216"><span class="cf-unit">人</span></span>
+            <span class="cf-value-wrap"><span class="cf-pill cf-readonly" id="trialRegisterCount">39,216</span><span class="cf-unit">人</span></span>
             <div class="register-detail" id="registerDetail">
               <table class="table-ui">
                 <thead><tr><th>縣市</th><th>鄉鎮市區</th><th>行政村(里)</th><th>回饋類別</th><th>設籍人數</th></tr></thead>
@@ -1145,9 +1188,10 @@
         </div>
 
         <div class="actions" style="margin-top:16px;">
-          <button class="btn btn-outline">重新輸入</button>
-          <button class="btn btn-primary">🧮 開始試算</button>
+          <button class="btn btn-outline" type="button" onclick="runTrial(true)">重新輸入</button>
+          <button class="btn btn-primary" type="button" onclick="runTrial()">🧮 開始試算</button>
         </div>
+        <p class="hint" id="trialStatus" role="status" style="margin-top:8px;">沿用原頁示範資料試算。</p>
       </div>
     </div>
 
@@ -1166,36 +1210,36 @@
             <div class="formula-title">公所行政作業費－第一類</div>
             <div class="formula-row">
               <span class="fname">定額回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 15% × 80%</span><span class="fden">回饋鄉鎮區總數</span></span>
+              <span class="frac"><span class="fnum">回饋金總額 × 15% × 80%</span><span class="fden">回饋範圍之公所總數</span></span>
             </div>
             <div class="formula-row">
               <span class="fname">加權回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 15% × 20% × 本區用地或井位重複村里數</span><span class="fden">全國用地或井位重複村里總數</span></span>
+              <span class="frac"><span class="fnum">回饋金總額 × 15% × 20% × 本鄉鎮市區礦業用地（井位）重複村（里）次數</span><span class="fden">全國礦業用地（井位）重複村（里）總次數</span></span>
             </div>
           </div>
           <div class="formula-block">
             <div class="formula-title">公所行政作業費－第二類</div>
             <div class="formula-row">
-              <span class="fname">回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 15% × 80%</span><span class="fden">第二類回饋鄉鎮市區總數</span></span>
+              <span class="fname">定額回饋金 =</span>
+              <span class="frac"><span class="fnum">回饋金總額 × 15% × 80%</span><span class="fden">回饋範圍之公所總數</span></span>
             </div>
           </div>
           <div class="formula-block">
             <div class="formula-title">民眾回饋金－第一類回饋範圍</div>
             <div class="formula-row">
               <span class="fname">定額回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 85% × 70% × 80%</span><span class="fden">第一類回饋範圍總人口數</span></span>
+              <span class="frac"><span class="fnum">回饋金總額 × 85% × 70% × 80%</span><span class="fden">第一類回饋範圍回饋金受領人總數</span></span>
             </div>
             <div class="formula-row">
               <span class="fname">加權回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 85% × 70% × 20% × 本區用地或井位重複村里數</span><span class="fden">全國用地或井位重複村里總數 × 本區第一類回饋範圍總人口數</span></span>
+              <span class="frac"><span class="fnum">回饋金總額 × 85% × 70% × 20% × 本鄉鎮市區礦業用地（井位）重複村（里）次數</span><span class="fden">全國礦業用地（井位）重複村（里）總次數 × 本區第一類回饋範圍回饋金受領人總數</span></span>
             </div>
           </div>
           <div class="formula-block">
             <div class="formula-title">民眾回饋金－第二類回饋範圍</div>
             <div class="formula-row">
               <span class="fname">回饋金 =</span>
-              <span class="frac"><span class="fnum">回饋金年度預算 × 85% × 30%</span><span class="fden">第二類回饋範圍總人口數</span></span>
+              <span class="frac"><span class="fnum">回饋金總額 × 85% × 30%</span><span class="fden">第二類回饋範圍回饋金受領人總數</span></span>
             </div>
           </div>
         </div>
@@ -1204,23 +1248,23 @@
           <span class="tag tag-approved">第一類回饋範圍試算結果</span>
         </h4>
         <div class="table-scroll" style="margin-bottom:12px;">
-        <table class="table-ui table-wide tbl-fixed">
+        <table id="trialResult1" class="table-ui table-wide tbl-fixed">
           <colgroup>
-            <col style="width:8%"><col style="width:8%"><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:16%">
+            <col style="width:9%"><col style="width:9%"><col style="width:24%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:16%">
           </colgroup>
           <thead>
             <tr>
               <th>縣市</th><th>鄉鎮市區</th><th>村里</th><th>戶政機關之設籍名冊</th>
-              <th>公所行政作業費</th><th>公所行政作業費<br>(捨去後)</th>
-              <th>受領人每人平均金額</th><th></th>
+              <th>公所行政作業費<br>（捨去後）</th>
+              <th>受領人每人金額<br>（捨去後）</th><th>受領人回饋金合計</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>新竹市</td><td>北區</td><td>曲溪里</td><td>5,949</td><td>NT$ 492,000</td><td>NT$ 492,000</td><td>NT$ 1,580</td><td>NT$ 1,550</td></tr>
-            <tr><td>新竹市</td><td>東區</td><td>明湖里、柴橋里</td><td>13,972</td><td>NT$ 518,000</td><td>NT$ 518,000</td><td>NT$ 1,640</td><td>NT$ 1,600</td></tr>
-            <tr><td>新竹縣</td><td>關西鎮</td><td>金山里、東山里</td><td>1,390</td><td>NT$ 501,000</td><td>NT$ 501,000</td><td>NT$ 1,720</td><td>NT$ 1,700</td></tr>
+            <tr><td>新竹市</td><td>北區</td><td>曲溪里</td><td>5,949</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>新竹市</td><td>東區</td><td>明湖里、柴橋里</td><td>13,972</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>新竹縣</td><td>關西鎮</td><td>金山里、東山里</td><td>1,390</td><td>—</td><td>—</td><td>—</td></tr>
           </tbody>
-          <tfoot><tr class="total-row"><td>總計：2 縣市</td><td>3 鄉鎮市區</td><td>5 村里</td><td>21,311 人</td><td>NT$ 1,511,000</td><td>NT$ 1,511,000</td><td>NT$ 34,704,300</td><td>NT$ 33,939,150</td></tr></tfoot>
+          <tfoot><tr class="total-row"><td>總計：2 縣市</td><td>3 鄉鎮市區</td><td>5 村里</td><td>21,311 人</td><td>—</td><td></td><td>—</td></tr></tfoot>
         </table>
         </div>
 
@@ -1228,36 +1272,36 @@
           <span class="tag tag-buffer">第二類回饋範圍試算結果</span>
         </h4>
         <div class="table-scroll" style="margin-bottom:12px;">
-        <table class="table-ui table-wide tbl-fixed">
+        <table id="trialResult2" class="table-ui table-wide tbl-fixed">
           <colgroup>
-            <col style="width:8%"><col style="width:8%"><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:16%">
+            <col style="width:9%"><col style="width:9%"><col style="width:24%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:16%">
           </colgroup>
           <thead>
             <tr>
               <th>縣市</th><th>鄉鎮市區</th><th>村里</th><th>戶政機關之設籍名冊</th>
-              <th>公所行政作業費</th><th>公所行政作業費<br>(捨去後)</th>
-              <th>受領人每人平均金額</th><th></th>
+              <th>公所行政作業費<br>（捨去後）</th>
+              <th>受領人每人金額<br>（捨去後）</th><th>受領人回饋金合計</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>新竹市</td><td>東區</td><td>湖濱里、高峰里</td><td>9,076</td><td>NT$ 476,000</td><td>NT$ 476,000</td><td>NT$ 410</td><td>NT$ 400</td></tr>
-            <tr><td>新竹市</td><td>香山區</td><td>東香里、頂福里、香村里</td><td>4,629</td><td>NT$ 527,000</td><td>NT$ 527,000</td><td>NT$ 390</td><td>NT$ 350</td></tr>
-            <tr><td>台南市</td><td>官田區</td><td>官田里、隆田里、隆本里、渡拔里、東西庄里、二鎮里</td><td>4,200</td><td>NT$ 489,000</td><td>NT$ 489,000</td><td>NT$ 420</td><td>NT$ 400</td></tr>
+            <tr><td>新竹市</td><td>東區</td><td>湖濱里、高峰里</td><td>9,076</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>新竹市</td><td>香山區</td><td>東香里、頂福里、香村里</td><td>4,629</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td>台南市</td><td>官田區</td><td>官田里、隆田里、隆本里、渡拔里、東西庄里、二鎮里</td><td>4,200</td><td>—</td><td>—</td><td>—</td></tr>
           </tbody>
-          <tfoot><tr class="total-row"><td>總計：2 縣市</td><td>3 鄉鎮市區</td><td>11 村里</td><td>17,905 人</td><td>NT$ 1,492,000</td><td>NT$ 1,492,000</td><td>NT$ 7,290,470</td><td>NT$ 6,930,550</td></tr></tfoot>
+          <tfoot><tr class="total-row"><td>總計：2 縣市</td><td>3 鄉鎮市區</td><td>11 村里</td><td>17,905 人</td><td>—</td><td></td><td>—</td></tr></tfoot>
         </table>
         </div>
-        <div class="summary-stats office-only-hidden">
+        <div class="summary-stats office-only-hidden" id="trialSummary">
           <div class="item"><span class="k">縣市總計數量（不重複）</span><span class="v">3</span></div>
           <div class="item"><span class="k">鄉鎮市區總計數量（不重複）</span><span class="v">5</span></div>
           <div class="item"><span class="k">村里數量（不重複）</span><span class="v">16</span></div>
           <div class="item"><span class="k">設籍總人數</span><span class="v">39,216</span></div>
-          <div class="item"><span class="k">公所行政作業費總計(捨去後)</span><span class="v">NT$ 3,003,000</span></div>
-          <div class="item"><span class="k">回饋金受領人總金額</span><span class="v">NT$ 40,869,700</span></div>
-          <div class="item"><span class="k">第一類＋第二類回饋金總金額</span><span class="v">NT$ 43,872,700</span></div>
+          <div class="item"><span class="k">公所行政作業費總計(捨去後)</span><span class="v">—</span></div>
+          <div class="item"><span class="k">回饋金受領人總金額</span><span class="v">—</span></div>
+          <div class="item"><span class="k">第一類＋第二類回饋金總金額</span><span class="v">—</span></div>
         </div>
 
-        <p class="round-note" style="margin-top:14px;">捨去規則：受領人每人平均金額不足 50 元、公所行政作業費不足 1,000 元部分，均無條件捨去。</p>
+        <p class="round-note" style="margin-top:14px;">捨去規則：受領人每人平均金額不足 50 元、公所行政作業費不足 1,000 元部分，均無條件捨去。第一類先將定額與加權加總，再套用捨去規則。同一公所涵蓋兩類時，公所款列於第一類，定額只計一次。</p>
         <div class="rule-notice">
           <b>備註：本年度礦業用地／井位對應行政區異動（假資料）</b>
           <table class="table-ui" style="margin-top:8px;background:#fff;">
@@ -1337,17 +1381,17 @@
             <tr>
               <td class="col-no">1</td><td>新竹市</td><td>北區</td><td>曲溪里</td>
               <td class="col-num">5,949</td><td class="col-num">5,949</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第一類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><a href="#" data-sample-file download="曲溪里_受領人名冊.csv">曲溪里_受領人名冊.csv</a><button class="btn-fn" onclick="openRosterViewModal()">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
             <tr>
               <td class="col-no">2</td><td>新竹市</td><td>東區</td><td>明湖里、柴橋里</td>
               <td class="col-num">13,972</td><td class="col-num">13,972</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第一類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><a href="#" data-sample-file download="明湖里_受領人名冊.csv">明湖里_受領人名冊.csv</a><button class="btn-fn" onclick="openRosterViewModal()">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
             <tr>
               <td class="col-no">3</td><td>新竹縣</td><td>關西鎮</td><td>金山里、東山里</td>
               <td class="col-num">1,390</td><td class="col-num">--</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第一類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
           </tbody>
         </table>
@@ -1373,17 +1417,17 @@
             <tr>
               <td class="col-no">1</td><td>台南市</td><td>官田區</td><td>官田里、隆田里、隆本里、渡拔里、東西庄里、二鎮里</td>
               <td class="col-num">4,200</td><td class="col-num">--</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第二類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
             <tr>
               <td class="col-no">2</td><td>新竹市</td><td>東區</td><td>湖濱里、高峰里</td>
               <td class="col-num">9,076</td><td class="col-num">--</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第二類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openRosterValidation()">⬆ 上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
             <tr>
               <td class="col-no">3</td><td>新竹市</td><td>香山區</td><td>東香里、頂福里、香村里</td>
               <td class="col-num">4,629</td><td class="col-num">4,629</td>
-              <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><button class="btn-fn" onclick="downloadOcrResult('第二類／新竹市東區')">⬇ 下載檔案</button></td>
+              <td><div class="fn-cell"><a href="#" data-sample-file download="東香里_受領人名冊.csv">東香里_受領人名冊.csv</a><button class="btn-fn" onclick="openRosterViewModal()">👁 檢視</button><button class="btn-fn" onclick="openRosterValidation()">⬆ 重新上傳</button></div></td><td><div class="fn-cell"><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','excel')">⬇ 下載 Excel</button><button type="button" class="btn-fn" onclick="downloadRoster(this,'household','pdf')">⬇ 下載 PDF</button></div></td>
             </tr>
           </tbody>
         </table>
@@ -1404,6 +1448,17 @@
           <table class="table-ui"><thead><tr><th>列數</th><th>欄位</th><th>錯誤原因</th></tr></thead><tbody><tr><td>第 8 列</td><td>身分證字號</td><td>格式錯誤，首碼須為英文字母且後接 9 位數字</td></tr><tr><td>第 15 列</td><td>身分證字號</td><td>長度不符，應為 10 碼</td></tr><tr><td>第 22、31 列</td><td>受領人資料</td><td>身分證字號重複</td></tr></tbody></table>
         </div>
         <div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeRosterValidation()">關閉</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="rosterViewModal" onclick="if(event.target===this)closeRosterViewModal()">
+    <div class="modal-box" style="max-width:980px;">
+      <div class="modal-head"><h3>回饋金受領人名冊檢視</h3><button class="modal-close" onclick="closeRosterViewModal()">✕</button></div>
+      <div class="modal-body">
+        <div class="table-scroll"><table class="table-ui"><thead><tr><th>行政村里</th><th>姓名</th><th>出生日期</th><th>戶籍地址</th><th>遷入登記或設籍登記日期</th><th>回饋金額</th></tr></thead><tbody><tr><td>明湖里</td><td>王○明</td><td>078/03/12</td><td>新竹市東區明湖里○○路 10 號</td><td>100/06/01</td><td>NT$ 1,600</td></tr><tr><td>明湖里</td><td>陳○華</td><td>082/11/25</td><td>新竹市東區明湖里○○街 8 號</td><td>102/09/18</td><td>NT$ 1,600</td></tr><tr><td>柴橋里</td><td>林○珍</td><td>069/07/04</td><td>新竹市東區柴橋里○○巷 3 號</td><td>098/02/15</td><td>NT$ 1,600</td></tr></tbody></table></div>
+        <p class="hint" style="margin-top:10px;">顯示資料依公所可查詢之行政區與已確認名冊權限提供。</p>
+        <div class="actions" style="margin-top:14px;"><button class="btn btn-outline" onclick="closeRosterViewModal()">關閉</button></div>
       </div>
     </div>
   </div>
@@ -1442,16 +1497,31 @@
             <span class="cf-label">礦業用地(井位)重複村(里)總次數</span>
             <span class="cf-value-wrap"><span class="cf-pill cf-readonly">8</span><span class="cf-unit">次</span></span>
           </div>
-          <div class="cf-row">
-            <span class="cf-label">公所行政作業費比率</span>
-            <span class="cf-value-wrap"><span class="cf-pill cf-readonly">15</span><span class="cf-unit">%</span></span>
-          </div>
-          <div class="cf-row">
-            <span class="cf-label">公所行政作業費（15%）</span>
-            <span class="cf-value-wrap">
-              <span class="cf-pill cf-computed">7,500,000</span><span class="cf-unit">元</span>
-              <span class="cf-adjust"><span class="cf-adjust-label">核算微調</span><input type="number" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
-            </span>
+          <div class="cf-group">
+            <div class="cf-row">
+              <span class="cf-label">公所行政作業費比率</span>
+              <span class="cf-value-wrap"><span class="cf-pill cf-readonly">15</span><span class="cf-unit">%</span></span>
+            </div>
+            <div class="cf-row">
+              <span class="cf-label">公所行政作業費（15%）</span>
+              <span class="cf-value-wrap">
+                <span class="cf-pill cf-computed">7,500,000</span><span class="cf-unit">元</span>
+                <span class="cf-adjust"><span class="cf-adjust-label">核算微調</span><input type="number" class="cf-input cf-input-sm" placeholder="0"><span class="cf-unit">元</span></span>
+              </span>
+            </div>
+                <div class="cf-group-title">公所回饋人數級距與加放行政作業費</div>
+            <table class="table-ui bonus-table">
+              <thead><tr><th class="col-num">人數級距</th><th>回饋範圍人數</th><th class="col-num">符合公所數量</th><th class="col-num">加放行政作業費</th></tr></thead>
+              <tbody>
+                <tr><td class="col-num">0</td><td>1 至 4,999</td><td class="col-num">3</td><td class="col-num">0</td></tr>
+                <tr><td class="col-num">1</td><td>5,000 至 9,999</td><td class="col-num">1</td><td class="col-num">100,000</td></tr>
+                <tr><td class="col-num">2</td><td>10,000 至 14,999</td><td class="col-num">0</td><td class="col-num">200,000</td></tr>
+                <tr><td class="col-num">3</td><td>15,000 至 19,999</td><td class="col-num">0</td><td class="col-num">300,000</td></tr>
+                <tr><td class="col-num">4</td><td>20,000 至 25,000</td><td class="col-num">1</td><td class="col-num">400,000</td></tr>
+              </tbody>
+              <tfoot><tr class="total-row"><td>合計</td><td></td><td class="col-num">5</td><td class="col-num">NT$ 500,000</td></tr></tfoot>
+            </table>
+            <p class="hint">回饋範圍人數為各公所第一類及第二類回饋範圍設籍人數合計；合計列為加放行政作業費總額（各級距加放金額 × 符合公所數量）。</p>
           </div>
           <div class="cf-row">
             <span class="cf-label">回饋金受領人分配比率</span>
@@ -1637,10 +1707,6 @@
       </table>
     </div>
 
-    <div class="actions" style="justify-content:center;margin-top:18px;gap:14px;">
-      <button class="btn btn-primary">結算</button>
-      <button class="btn btn-primary">下一步 →</button>
-    </div>
   </section>
 
   <!-- ============ TAB 6：回饋金受領人受領（新增） ============ -->
@@ -1652,28 +1718,54 @@
 
     <div class="card">
       <div class="card-head"><h3>查詢條件</h3></div>
-      <div class="card-body">
+      <form class="card-body" id="recipientSearchForm" onsubmit="event.preventDefault(); searchRecipients(); document.getElementById('recipientSearchPanel').open = true;">
         <div class="row">
-          <div class="field"><label>縣市</label><input type="text" placeholder="請輸入縣市"></div>
-          <div class="field"><label>鄉鎮市</label><input type="text" placeholder="請輸入鄉鎮市"></div>
-          <div class="field"><label>行政村里</label><input type="text" placeholder="請輸入行政村里"></div>
+          <div class="field"><label for="recipientSearch-county">縣市</label><input type="text" name="county" id="recipientSearch-county" placeholder="請輸入縣市"></div>
+          <div class="field"><label for="recipientSearch-town">鄉鎮市</label><input type="text" name="town" id="recipientSearch-town" placeholder="請輸入鄉鎮市"></div>
+          <div class="field"><label for="recipientSearch-village">行政村里</label><input type="text" name="village" id="recipientSearch-village" placeholder="請輸入行政村里"></div>
         </div>
         <div class="row">
-          <div class="field"><label>受領人姓名</label><input type="text" placeholder="請輸入受領人姓名"></div>
-          <div class="field"><label>統一編號</label><input type="text" placeholder="請輸入統一編號"></div>
+          <div class="field"><label for="recipientSearch-recipientName">受領人姓名</label><input type="text" name="recipientName" id="recipientSearch-recipientName" placeholder="請輸入受領人姓名"></div>
+          <div class="field"><label for="recipientSearch-idNo">統一編號</label><input type="text" name="idNo" id="recipientSearch-idNo" placeholder="請輸入統一編號"></div>
         </div>
         <div class="actions">
-          <button class="btn btn-outline">清除</button>
-          <button class="btn btn-primary">🔍 查詢</button>
+          <button type="button" class="btn btn-outline" onclick="clearRecipientSearch()">清除</button>
+          <button type="submit" class="btn btn-primary">🔍 查詢</button>
         </div>
-      </div>
+      </form>
     </div>
 
+    <details class="card" id="recipientSearchPanel" open>
+      <summary class="card-head"><h3>受領人查詢結果</h3><span class="caret" aria-hidden="true">▼</span></summary>
+      <div class="card-body">
+        <p class="hint" style="margin:0 0 12px;">查詢範圍包含示範資料及本頁新增的受領人。</p>
+        <div class="recipient-page-controls">
+          <label for="recipientPageSize">每頁筆數</label>
+          <select id="recipientPageSize" onchange="renderRecipientSearch(1)">
+            <option value="10">10 筆</option>
+            <option value="20" selected>20 筆</option>
+            <option value="50">50 筆</option>
+          </select>
+          <span class="hint" id="recipientRecordCount" style="margin:0;"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="table-ui" id="recipientSearchResults">
+            <thead><tr><th class="col-no">編號</th><th>縣市</th><th>鄉鎮市區</th><th>行政村（里）</th><th>受領人姓名</th><th>統一編號／身分證字號</th><th class="col-num">應領金額</th></tr></thead>
+            <tbody id="recipientSearchRows"></tbody>
+          </table>
+        </div>
+        <nav class="actions recipient-pagination" aria-label="受領人查詢結果分頁">
+          <button type="button" class="btn btn-outline btn-sm" id="recipientPrevious" onclick="renderRecipientSearch(recipientPage - 1)" disabled>上一頁</button>
+          <span class="hint" id="recipientPageInfo" role="status" style="margin:0;"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="recipientNext" onclick="renderRecipientSearch(recipientPage + 1)" disabled>下一頁</button>
+        </nav>
+      </div>
+    </details>
+
     <div class="roster-tools">
-      <button class="btn btn-sm">產製回饋金現金領取清冊</button>
-      <button class="btn btn-sm">產製回饋金撥款領取清冊</button>
-      <button class="btn btn-sm">產製回饋金結算範例</button>
-      <button class="btn btn-sm" style="border-color:var(--blue);color:var(--blue-dark);" onclick="alert('已依目前所有行政區受領資料產製回饋金受領總表，可於下方下載。')">📊 產製總表</button>
+      <button class="btn btn-sm">產製經費分配表（內部）</button>
+      <button class="btn btn-sm">產製系統支領清冊</button>
+      <button class="btn btn-sm" style="border-color:var(--blue);color:var(--blue-dark);">產製支領清冊總表</button>
     </div>
 
     <h4 style="margin:0 0 8px;font-size:13.5px;color:var(--teal-dark);display:flex;align-items:center;gap:8px;">
@@ -1703,16 +1795,16 @@
             <td class="col-no">1</td><td>新竹市</td><td>北區</td><td>曲溪里</td><td>2</td>
             <td class="col-num">371</td><td class="col-num">371</td>
             <td><span class="status-done">已完成</span></td>
-            <td><a href="#">支領清冊.pdf</a></td>
-            <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
+            <td><div class="file-links"><a href="#" data-sample-pdf download="曲溪里受領清冊_1-6鄰.pdf">曲溪里受領清冊_1-6鄰.pdf</a><a href="#" data-sample-pdf download="曲溪里受領清冊_7-12鄰.pdf">曲溪里受領清冊_7-12鄰.pdf</a></div></td>
+            <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
           </tr>
           <tr>
             <td><input type="checkbox"></td>
             <td class="col-no">2</td><td>新竹市</td><td>東區</td><td>明湖里、柴橋里</td><td>4</td>
             <td class="col-num">4,349</td><td class="col-num">4,349</td>
             <td><span class="status-pending">未完成</span></td>
-            <td><span class="status-none">--</span></td>
-            <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
+            <td><div class="file-links"><a href="#" data-sample-pdf download="明湖里受領清冊_1-6鄰.pdf">明湖里受領清冊_1-6鄰.pdf</a><a href="#" data-sample-pdf download="明湖里受領清冊_7-12鄰.pdf">明湖里受領清冊_7-12鄰.pdf</a></div></td>
+            <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
           </tr>
           <tr>
             <td><input type="checkbox"></td>
@@ -1720,7 +1812,7 @@
             <td class="col-num">682</td><td class="col-num">682</td>
             <td><span class="status-pending">未完成</span></td>
             <td><span class="status-none">--</span></td>
-            <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
+            <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
           </tr>
         </tbody>
       </table>
@@ -1754,7 +1846,7 @@
             <td class="col-num">388</td><td class="col-num">388</td>
             <td><span class="status-pending">未完成</span></td>
             <td><span class="status-none">--</span></td>
-            <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
+            <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
           </tr>
           <tr>
             <td><input type="checkbox"></td>
@@ -1762,16 +1854,12 @@
             <td class="col-num">1,317</td><td class="col-num">1,317</td>
             <td><span class="status-pending">未完成</span></td>
             <td><span class="status-none">--</span></td>
-            <td><div class="fn-cell"><button class="btn-fn">⬇ 下載</button><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
+            <td><div class="fn-cell"><button class="btn-fn btn-fn-primary" onclick="openUploadModal(this)">⬆ 支領資料上傳</button></div></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="actions" style="justify-content:center;margin-top:14px;gap:14px;">
-      <button class="btn btn-outline">發布給所有鄉鎮</button>
-      <button class="btn btn-primary">結算</button>
-    </div>
 
     <!-- 獨立新增受領人 -->
     <div class="card add-recipient-card" style="margin-top:26px;">
@@ -1834,69 +1922,106 @@
 
   <!-- ---- 支領資料上傳 Modal ---- -->
   <div class="modal-overlay" id="uploadModal" onclick="if(event.target===this)closeUploadModal()">
-    <div class="modal-box" style="max-width:680px;">
+    <div class="modal-box" style="max-width:720px;">
       <div class="modal-head">
         <h3>回饋金受領人支領資料上傳</h3>
-        <button class="modal-close" onclick="closeUploadModal()">✕</button>
+        <button type="button" class="modal-close" onclick="closeUploadModal()">✕</button>
       </div>
-      <div class="modal-body">
-        <p class="hint" style="margin-bottom:8px;">以下三項資料須完成上傳，系統檢核一致後，該行政區之受領狀態方視為「已完成」。</p>
+      <form class="modal-body" id="receiptUploadForm" novalidate onsubmit="event.preventDefault(); confirmUpload();">
+        <p id="receiptUploadArea" style="margin:0 0 6px;font-weight:700;color:var(--teal-dark);"></p>
+        <p class="hint" style="margin-bottom:8px;">以下資料須完成填報及上傳，系統檢核一致後，該行政區之受領狀態方視為「已完成」。</p>
         <div class="dual-track">
           <div class="track-box">
-            <h5><span class="track-num">1</span>受領人名冊（Excel）</h5>
-            <p class="hint">請先下載系統範本，填寫各受領人實際發放狀態後，另存上傳。</p>
-            <div class="track-actions">
-              <button class="btn btn-outline btn-sm">⬇ 下載範本</button>
-              <button class="btn btn-primary btn-sm">⬆ 選擇並上傳 Excel</button>
-            </div>
-            <div class="fname" id="uploadModalExcelName">尚未選擇檔案（.xlsx）</div>
+            <h5><span class="track-num">1</span><span id="receiptReportTitle">發放情形填報</span></h5>
+            <div class="field"><label for="receiptTotalAmount" id="receiptTotalLabel">發放總額（元）</label><input type="number" id="receiptTotalAmount" min="0" step="1" inputmode="numeric" required></div>
+            <div class="field"><label for="receiptTotalPeople" id="receiptPeopleLabel">發放人數（人）</label><input type="number" id="receiptTotalPeople" min="0" step="1" inputmode="numeric" required></div>
+            <p class="hint" id="receiptEligible"></p>
           </div>
           <div class="track-box">
-            <h5><span class="track-num">2</span>紙本清冊（免核章 PDF）</h5>
-            <p class="hint">紙本領取清冊不需核章，請上傳掃描檔作為查核附件保存。</p>
-            <div class="track-actions">
-              <button class="btn btn-primary btn-sm">⬆ 選擇並上傳 PDF</button>
-            </div>
-            <div class="fname" id="uploadModalPdfName">尚未選擇檔案（.pdf）</div>
+            <h5><span class="track-num">2</span>受領人受領清冊掃描檔（PDF）</h5>
+            <p class="hint">可一次拖曳或選擇多個 PDF；每個檔案不得超過 100MB。</p>
+            <div class="drop-zone" id="receiptPdfDrop" data-accept=".pdf" data-max-mb="100" tabindex="0" role="button">拖曳 PDF 至此，或點選選擇檔案</div>
           </div>
           <div class="track-box">
             <h5><span class="track-num">3</span>支領總表（須核章 PDF）</h5>
             <p class="hint">新增之支領總表須完成公所核章後上傳，作為整體金額與筆數核對依據。</p>
-            <div class="track-actions"><button class="btn btn-outline btn-sm">⬇ 下載總表範本</button><button class="btn btn-primary btn-sm">⬆ 選擇並上傳核章總表</button></div>
-            <div class="fname">尚未選擇檔案（.pdf）</div>
+            <div class="track-actions"><button type="button" class="btn btn-outline btn-sm">⬇ 下載總表範本</button><button type="button" class="btn btn-primary btn-sm">⬆ 選擇並上傳核章總表</button></div>
+            <div class="fname">尚未選擇檔案（.pdf）</div><p class="hint">支領總表 PDF 檔案大小不得超過 20MB。</p>
           </div>
         </div>
+        <p class="drop-error" id="receiptUploadError" role="alert"></p>
         <div class="actions" style="margin-top:16px;">
-          <button class="btn btn-outline" onclick="closeUploadModal()">取消</button>
-          <button class="btn btn-primary" onclick="confirmUpload()">確認送出</button>
+          <button type="button" class="btn btn-outline" onclick="closeUploadModal()">取消</button>
+          <button type="submit" class="btn btn-primary">確認送出</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
   <div class="modal-overlay" id="ocrModal" onclick="if(event.target===this)closeOcrModal()">
-    <div class="modal-box" style="max-width:860px;">
-      <div class="modal-head"><h3>戶政機關掃描名冊 OCR 辨識</h3><button class="modal-close" onclick="closeOcrModal()">✕</button></div>
+    <div class="modal-box" style="max-width:960px;">
+      <div class="modal-head"><h3>戶政名冊掃描檔辨識</h3><button type="button" class="modal-close" onclick="closeOcrModal()">✕</button></div>
       <div class="modal-body">
-        <div class="rule-notice"><b>流程位置：</b>本功能為第 1 步「回饋範圍確認」之前置作業；OCR 辨識與人工校正完成後，才可使用辨識結果進行行政區套疊與範圍確認。</div>
         <div class="row">
-          <div class="field"><label>行政區</label><select><option>新竹市／東區／明湖里</option><option>新竹市／北區／曲溪里</option><option>新竹縣／關西鎮／金山里</option></select></div>
-          <div class="field"><label>文件類型</label><select><option>戶政機關設籍名冊</option><option>戶籍資料異動清冊</option></select></div>
+          <div class="field">
+            <label for="ocrCity">縣市</label>
+            <select id="ocrCity" onchange="changeOcrArea('city')"><option value="">請選擇縣市</option></select>
+          </div>
+          <div class="field">
+            <label for="ocrTown">鄉鎮市區</label>
+            <select id="ocrTown" onchange="changeOcrArea('town')" disabled><option value="">請選擇鄉鎮市區</option></select>
+          </div>
+          <div class="field">
+            <label for="ocrVillage">里別</label>
+            <select id="ocrVillage" onchange="changeOcrArea('village')" disabled><option value="">請選擇里別</option></select>
+          </div>
         </div>
         <div class="track-box">
-          <h5>1. 上傳掃描檔</h5>
-          <p class="hint">支援 PDF、JPG、PNG；多頁 PDF 可逐頁辨識。建議解析度 300 DPI 以上，單檔上限 20 MB。</p>
-          <div class="track-actions"><button class="btn btn-primary btn-sm" onclick="document.getElementById('ocrFile').click()">⬆ 選擇掃描檔</button><button class="btn btn-outline btn-sm" onclick="runOcrDemo()">開始 OCR 辨識</button></div>
-          <input type="file" id="ocrFile" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="document.getElementById('ocrFileName').textContent='已選擇檔案：'+this.files[0].name">
-          <div class="fname" id="ocrFileName">尚未選擇掃描檔</div>
+          <h5>上傳掃描檔</h5>
+          <p class="hint">選擇里別後即可上傳。戶政設籍、住址變更及死亡名冊請分開上傳，各類可拖曳或選擇多個 PDF、JPG、PNG 檔案；建議解析度 300 DPI 以上，單檔上限 20 MB。</p>
+          <div class="ocr-upload-grid">
+            <div><h6>戶政設籍名冊（必填）</h6><div class="drop-zone" data-ocr-type="register" data-accept=".pdf,.jpg,.jpeg,.png" data-max-mb="20" tabindex="0" role="button" aria-disabled="true">拖曳檔案至此，或點選選擇</div></div>
+            <div><h6>住址變更名冊</h6><div class="drop-zone" data-ocr-type="moves" data-accept=".pdf,.jpg,.jpeg,.png" data-max-mb="20" tabindex="0" role="button" aria-disabled="true">拖曳檔案至此，或點選選擇</div></div>
+            <div><h6>死亡名冊</h6><div class="drop-zone" data-ocr-type="deaths" data-accept=".pdf,.jpg,.jpeg,.png" data-max-mb="20" tabindex="0" role="button" aria-disabled="true">拖曳檔案至此，或點選選擇</div></div>
+          </div>
+          <div class="track-actions"><button type="button" id="ocrStart" class="btn btn-primary btn-sm" onclick="runOcrDemo()" disabled>開始辨識</button></div>
+          <div class="summary-stats" id="ocrStats">
+            <div class="item"><span class="k">辨識頁數</span><span class="v">—</span></div>
+            <div class="item"><span class="k">辨識筆數</span><span class="v">—</span></div>
+            <div class="item"><span class="k">需人工確認</span><span class="v" style="color:#c9822a;">—</span></div>
+            <div class="item"><span class="k">整體信心度</span><span class="v">—</span></div>
+          </div>
         </div>
-        <div id="ocrResult" style="display:none;margin-top:14px;">
-          <div class="summary-stats"><div class="item"><span class="k">辨識頁數</span><span class="v">3</span></div><div class="item"><span class="k">辨識筆數</span><span class="v">86</span></div><div class="item"><span class="k">需人工確認</span><span class="v" style="color:#c9822a;">2</span></div><div class="item"><span class="k">整體信心度</span><span class="v">96.8%</span></div></div>
-          <h4 style="margin:14px 0 8px;">2. 辨識結果與人工校正</h4>
-          <table class="table-ui"><thead><tr><th>來源頁／列</th><th>姓名</th><th>身分證字號</th><th>戶籍地址</th><th>信心度</th><th>檢核結果</th></tr></thead><tbody><tr><td>第 1 頁／第 3 列</td><td>王○明</td><td>A123456789</td><td>新竹市東區明湖里○○路</td><td>99%</td><td><span class="tag tag-approved">通過</span></td></tr><tr><td>第 2 頁／第 8 列</td><td><input value="陳○華" style="min-width:90px;"></td><td><input value="B23456789?" style="min-width:120px;"></td><td>新竹市東區明湖里○○街</td><td>72%</td><td><span class="tag tag-buffer">字元不清，請確認</span></td></tr><tr><td>第 3 頁／第 5 列</td><td>林○珍</td><td>C223456781</td><td><input value="新竹市東區明湖里○○巷" style="min-width:210px;"></td><td>78%</td><td><span class="tag tag-buffer">地址低信心</span></td></tr></tbody></table>
-          <div class="actions" style="margin-top:14px;"><button class="btn btn-outline">匯出待確認清單</button><button class="btn btn-primary" onclick="confirmOcrResult()">確認校正並套用辨識結果</button></div>
+        <div id="ocrResult" hidden style="margin-top:14px;">
+          <h4 style="margin:14px 0 8px;">辨識結果</h4>
+          <p class="hint" id="ocrCheckSummary"></p>
+          <div class="table-scroll"><table class="table-ui"><thead><tr><th>名冊</th><th>來源檔案／頁列</th><th>姓名</th><th>身分證字號</th><th>檢核結果</th><th>人工確認</th></tr></thead><tbody id="ocrErrorRows"></tbody></table></div>
+          <p class="hint" id="ocrConfirmHint" role="status"></p>
+          <div class="actions" style="margin-top:14px;"><button type="button" class="btn btn-primary" id="ocrConfirm" onclick="confirmOcrResult()" disabled>確認並生成名冊</button></div>
         </div>
-        <div class="actions" style="margin-top:16px;"><button class="btn btn-outline" onclick="closeOcrModal()">關閉</button></div>
+        <div class="actions" style="margin-top:16px;"><button type="button" class="btn btn-outline" onclick="closeOcrModal()">關閉</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="rosterDocModal" onclick="if(event.target===this)closeRosterDocument()">
+    <div class="modal-box" style="max-width:1080px;">
+      <div class="modal-head"><h3 id="rosterDocTitle">名冊</h3><button type="button" class="modal-close" onclick="closeRosterDocument()">✕</button></div>
+      <div class="modal-body">
+        <p id="rosterDocArea" style="margin:0 0 4px;font-weight:700;color:var(--teal-dark);"></p>
+        <p class="hint" style="margin:0 0 10px;">依里別、鄰別排序，每頁 14 筆，編號可與紙本名冊對照。名冊內容為示範資料。</p>
+        <div class="table-scroll"><table class="table-ui"><thead id="rosterDocHead"></thead><tbody id="rosterDocRows"></tbody></table></div>
+        <nav class="actions" aria-label="名冊分頁" style="justify-content:center;align-items:center;margin-top:12px;">
+          <button type="button" class="btn btn-outline btn-sm" id="rosterDocPrevious" onclick="renderRosterDocument(rosterDocumentPage - 1)">上一頁</button>
+          <span class="hint" id="rosterDocPageInfo" role="status" style="margin:0;"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="rosterDocNext" onclick="renderRosterDocument(rosterDocumentPage + 1)">下一頁</button>
+        </nav>
+        <div class="actions" style="margin-top:14px;align-items:center;">
+          <span class="hint" style="margin:0 auto 0 0;">Excel 下載為 CSV 格式；PDF 會開啟列印視窗，請選擇「另存為 PDF」。</span>
+          <button type="button" class="btn btn-outline" onclick="closeRosterDocument()">關閉</button>
+          <button type="button" class="btn btn-outline" onclick="downloadRosterExcel()">⬇ Excel</button>
+          <button type="button" class="btn btn-primary" onclick="printRosterPdf()">⬇ PDF</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2010,23 +2135,101 @@
   function closeRosterValidation(){
     document.getElementById('rosterValidationModal').classList.remove('open');
   }
+  function openRosterViewModal(){
+    document.getElementById('rosterViewModal').classList.add('open');
+  }
+  function closeRosterViewModal(){
+    document.getElementById('rosterViewModal').classList.remove('open');
+  }
 
   function runRosterValidation(){
     const file = document.getElementById('rosterValidationFile').files[0];
     if(!file){ alert('請先選擇清冊／名冊檔案。'); return; }
     document.getElementById('validationErrors').style.display = 'block';
   }
-  function downloadOcrResult(scope){
-    alert(`已下載 ${scope} 的 OCR 辨識結果檔案（含辨識欄位、信心度與人工校正狀態）。`);
-  }
 
   function renderMiningTable(){
     // 顯示筆數切換（示意，實際應重新請求資料）
   }
 
-  function fillRegisterCount(){
-    const sel = document.getElementById('t3TownSelect');
-    document.getElementById('t3RegisterCount').value = sel.value;
+  function runTrial(reset = false){
+    const get = id => document.getElementById('trial' + id);
+    const format = amount => amount.toLocaleString('zh-TW');
+    const money = amount => 'NT$ ' + format(amount);
+    const formatPool = cents => format(cents / 100n) + (cents % 100n ? '.' + String(cents % 100n).padStart(2, '0') : '');
+    const read = cell => BigInt(cell.textContent.replace(/,/g, '').trim());
+    const adjustmentFields = ['Budget', 'Office', 'Recipient'].map(name => get(name + 'Adjustment'));
+    if(reset) adjustmentFields.forEach(input => input.value = '');
+    const status = get('Status');
+    if(adjustmentFields.some(input => !input.validity.valid || (input.value && !Number.isSafeInteger(input.valueAsNumber)))){
+      status.textContent = '請輸入整數元。表格保留上次有效試算結果。';
+      return;
+    }
+    const [budgetDelta, officeDelta, recipientDelta] = adjustmentFields.map(input => BigInt(input.valueAsNumber || 0));
+    const royalty = read(get('Royalty'));
+    const budget = royalty * read(get('Contribution')) / 100n + budgetDelta;
+    const office = budget * 15n + officeDelta * 100n;
+    const recipient = budget * 85n + recipientDelta * 100n;
+    if(budget < 0n || budget > royalty / 2n || office < 0n || recipient < 0n){
+      status.textContent = '回饋金總額須介於 0 元與前年度實收礦產權利金的 50% 之間，公所與受領人分配總額也須為非負數。表格保留上次有效試算結果。';
+      return;
+    }
+
+    const district = (cells, offset = 0) => JSON.stringify([cells[offset].textContent, cells[offset + 1].textContent]);
+    const overlap = new Map(Array.from(document.querySelectorAll('#t2Table1 tbody tr'), row => [
+      district(row.cells, 1), read(row.cells[4])
+    ]));
+    const officeCount = read(get('OfficeCount'));
+    const overlapCount = read(get('OverlapCount'));
+    const tables = [get('Result1'), get('Result2')];
+    const counts = tables.map(table => Array.from(table.tBodies[0].rows).reduce((sum, row) => sum + read(row.cells[3]), 0n));
+    let totalOffice = 0n;
+    let totalResidents = 0n;
+
+    // 整數分子及分母保留完整精度，合計後才按發放單位捨去。
+    const floorTo = (numerator, denominator, unit) => numerator / (denominator * unit) * unit;
+    tables.forEach((table, index) => {
+      const first = index === 0;
+      let groupOffice = 0n;
+      let groupResidents = 0n;
+      for(const row of table.tBodies[0].rows){
+        const key = district(row.cells);
+        const population = read(row.cells[3]);
+        const weight = first ? overlap.get(key) : 0n;
+        const duplicateOffice = !first && overlap.has(key);
+        const officeAmount = duplicateOffice ? 0n : floorTo(
+          office * (80n * overlapCount + 20n * weight * officeCount),
+          10000n * officeCount * overlapCount, 1000n
+        );
+        let perPerson = 0n;
+        if(population > 0n){
+          perPerson = first ? floorTo(
+            recipient * 70n * (80n * overlapCount * population + 20n * weight * counts[0]),
+            1000000n * counts[0] * overlapCount * population, 50n
+          ) : floorTo(recipient * 30n, 10000n * counts[1], 50n);
+        }
+        row.cells[4].textContent = duplicateOffice ? '併入第一類' : money(officeAmount);
+        row.cells[5].textContent = money(perPerson);
+        row.cells[6].textContent = money(perPerson * population);
+        groupOffice += officeAmount;
+        groupResidents += perPerson * population;
+      }
+      const totals = table.tFoot.rows[0].cells;
+      totals[3].textContent = format(counts[index]) + ' 人';
+      totals[4].textContent = money(groupOffice);
+      totals[6].textContent = money(groupResidents);
+      totalOffice += groupOffice;
+      totalResidents += groupResidents;
+    });
+    get('RegisterCount').textContent = format(counts[0] + counts[1]);
+    get('Budget').textContent = format(budget);
+    get('Office').textContent = formatPool(office);
+    get('Recipient').textContent = formatPool(recipient);
+    const summary = get('Summary').querySelectorAll('.v');
+    [totalOffice, totalResidents, totalOffice + totalResidents].forEach((amount, index) => {
+      summary[index + 4].textContent = money(amount);
+    });
+    status.textContent = '已沿用原頁示範資料完成試算。';
   }
 
   function sortTable(tableId, colIndex, th){
@@ -2055,15 +2258,95 @@
     el.style.display = (el.style.display === 'none') ? 'block' : 'none';
   }
 
-  let recipRowCount = 0;
-  function appendRecipientRow(r){
-    const tbody = document.getElementById('addRecipTbody');
-    if(recipRowCount === 0){ tbody.innerHTML = ''; }
-    recipRowCount++;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${r.county}</td><td>${r.town}</td><td>${r.village}</td><td>${r.name}</td><td>${r.idNo}</td><td class="col-num">NT$ ${Number(r.amount).toLocaleString()}</td><td><div class="fn-cell"><button class="btn-fn" onclick="this.closest('tr').remove()">🗑 刪除</button></div></td>`;
-    tbody.appendChild(tr);
+  const recipientSearchForm = document.getElementById('recipientSearchForm');
+  const recipientSupplement = document.getElementById('addRecipTbody');
+  const recipientSupplementEmpty = recipientSupplement.rows[0];
+  const recipientDistricts = Array.from(document.querySelectorAll('#t6Table1 tbody tr, #t6Table2 tbody tr'), row => row).filter(row => row.textContent.includes('東區')).map(row =>
+    Array.from(row.cells).slice(2, 5).map(cell => cell.textContent.trim())
+  );
+  const demoRecipients = Array.from({length: 52}, (_, index) => {
+    const number = String(index + 1).padStart(3, '0');
+    return [...recipientDistricts[index % recipientDistricts.length], '示範受領人 ' + number, 'DEMO-' + number, '—'];
+  });
+  let recipientFilters = [];
+  let recipientPage = 1;
+
+  function createRecipientCells(values){
+    const row = document.createElement('tr');
+    values.forEach(value => row.insertCell().textContent = value);
+    row.cells[5].className = 'col-num';
+    return row;
   }
+
+  function renderRecipientSearch(page){
+    const added = Array.from(recipientSupplement.rows)
+      .filter(row => row !== recipientSupplementEmpty)
+      .map(row => Array.from(row.cells).slice(0, 6).map(cell => cell.textContent));
+    const matches = [...demoRecipients, ...added].filter(values =>
+      recipientFilters.every((filter, index) => values[index].toLowerCase().includes(filter))
+    );
+    const pageSize = Number(document.getElementById('recipientPageSize').value);
+    const total = matches.length;
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    recipientPage = Math.min(pages, Math.max(1, page));
+    const start = (recipientPage - 1) * pageSize;
+    const end = Math.min(start + pageSize, total);
+    const rows = matches.slice(start, end).map((values, offset) => {
+      const row = createRecipientCells(values);
+      const number = row.insertCell(0);
+      number.className = 'col-no';
+      number.textContent = start + offset + 1;
+      return row;
+    });
+    if(!total){
+      const row = document.createElement('tr');
+      const cell = row.insertCell();
+      cell.colSpan = 7;
+      cell.textContent = '查無符合條件的受領人。';
+      rows.push(row);
+    }
+    document.getElementById('recipientSearchRows').replaceChildren(...rows);
+    document.getElementById('recipientRecordCount').textContent = total
+      ? `第 ${start + 1}–${end} 筆，共 ${total} 筆`
+      : '共 0 筆';
+    document.getElementById('recipientPageInfo').textContent = total ? `第 ${recipientPage} / ${pages} 頁` : '無頁次';
+    document.getElementById('recipientPrevious').disabled = recipientPage === 1;
+    document.getElementById('recipientNext').disabled = recipientPage === pages;
+  }
+
+  function searchRecipients(){
+    recipientFilters = ['county', 'town', 'village', 'recipientName', 'idNo'].map(name =>
+      recipientSearchForm.elements.namedItem(name).value.trim().toLowerCase()
+    );
+    renderRecipientSearch(1);
+  }
+
+  function clearRecipientSearch(){
+    recipientSearchForm.reset();
+    searchRecipients();
+  }
+
+  function appendRecipientRow(r){
+    const row = createRecipientCells([r.county, r.town, r.village, r.name, r.idNo, 'NT$ ' + Number(r.amount).toLocaleString()]);
+    const actions = document.createElement('div');
+    actions.className = 'fn-cell';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn-fn';
+    remove.textContent = '🗑 刪除';
+    remove.addEventListener('click', () => {
+      row.remove();
+      if(!recipientSupplement.rows.length) recipientSupplement.appendChild(recipientSupplementEmpty);
+      renderRecipientSearch(recipientPage);
+    });
+    actions.appendChild(remove);
+    row.insertCell().appendChild(actions);
+    recipientSupplementEmpty.remove();
+    recipientSupplement.appendChild(row);
+    renderRecipientSearch(recipientPage);
+  }
+
+  renderRecipientSearch(1);
 
   function addRecipientRow(){
     const county = document.getElementById('addRecipCounty').value.trim();
@@ -2109,34 +2392,530 @@
     closeBatchAddModal();
   }
 
-  function openUploadModal(btn){
+  const ocrAreas = Array.from(document.querySelectorAll('#registerDetail tbody tr'), row =>
+    Array.from(row.cells).slice(0, 3).map(cell => cell.textContent.trim())
+  );
+
+  function setOcrOptions(select, placeholder, values){
+    select.replaceChildren(new Option(placeholder, ''), ...Array.from(new Set(values), value => new Option(value, value)));
+    select.disabled = values.length === 0;
+  }
+
+  // 名冊文件（戶政機關之設籍名冊、回饋金受領人受領清冊）
+  const ROSTER_PAGE_SIZE = 14;
+  const ROSTER_KINDS = {
+    household: { title: '戶政機關之設籍名冊', extraColumns: [] }
+  };
+  const ID_LETTERS = 'ABCDEFGHJKLMNPQRSTUVXYWZIO';
+  const DEMO_SURNAMES = '陳林黃張李王吳劉蔡楊';
+  const DEMO_GIVEN_NAMES = ['○明', '○華', '○珍', '○文', '○美', '○宏', '○玲', '○傑'];
+  const generatedRosters = new Map();
+  let rosterDocument = null;
+  let rosterDocumentPage = 1;
+
+  function rosterArea(button){
+    const row = button.closest('tr');
+    const [county, town, villageText] = Array.from(row.cells)
+      .filter(cell => !cell.classList.contains('col-no') && !cell.querySelector('button, input'))
+      .map(cell => cell.textContent.trim());
+    const villages = villageText.split('、').map(village => village.replace(/等\d+里$/, ''));
+    return { row, county, town, villageText, villages };
+  }
+
+  function rosterCategory(button){
+    const tableId = button.closest('table').id;
+    if(/Table1$/.test(tableId)) return '第一類';
+    if(/Table2$/.test(tableId)) return '第二類';
+    return '';
+  }
+
+  function textSeed(text){
+    let seed = 0;
+    for(const character of text) seed = (seed * 31 + character.codePointAt(0)) % 2147483647;
+    return seed;
+  }
+
+  function idChecksumTotal(id){
+    const letterCode = ID_LETTERS.indexOf(id[0]) + 10;
+    let total = Math.floor(letterCode / 10) + letterCode % 10 * 9 + Number(id[9]);
+    for(let index = 1; index <= 8; index++) total += Number(id[index]) * (9 - index);
+    return total;
+  }
+
+  function makeDemoId(county, seed){
+    const letter = { '新竹市': 'O', '新竹縣': 'J', '台南市': 'D', '臺南市': 'D' }[county] || 'A';
+    const body = letter + (seed % 2 ? '1' : '2') + String(seed % 10000000).padStart(7, '0');
+    return body + (10 - idChecksumTotal(body + '0') % 10) % 10;
+  }
+
+  function idError(id){
+    if(id.length !== 10) return '長度不符，應為 10 碼';
+    if(!/^[A-Z][0-9]{9}$/.test(id)) return '格式錯誤，須為 1 碼英文字母加 9 碼數字';
+    if(!'1289'.includes(id[1])) return '第 2 碼須為 1、2、8 或 9';
+    if(idChecksumTotal(id) % 10) return '檢查碼不符，可能為辨識錯字';
+    return '';
+  }
+
+  function demoHouseholdRecords(county, town, village){
+    const seed = textSeed(county + town + village);
+    const neighborhoods = 4 + seed % 5;
+    return Array.from({length: 18 + seed % 9}, (_, index) => {
+      const value = (seed + index * 7919) % 9999991;
+      const neighborhood = 1 + value % neighborhoods;
+      return {
+        village,
+        neighborhood,
+        name: DEMO_SURNAMES[value % 10] + DEMO_GIVEN_NAMES[value % 8],
+        id: makeDemoId(county, value),
+        address: county + town + village + neighborhood + '鄰○○路' + (1 + value % 120) + '號'
+      };
+    });
+  }
+
+  function sortRosterRecords(records){
+    return [...records].sort((a, b) =>
+      a.village.localeCompare(b.village, 'zh-Hant-TW') ||
+      a.neighborhood - b.neighborhood ||
+      a.address.localeCompare(b.address, 'zh-Hant-TW', { numeric: true }) ||
+      a.name.localeCompare(b.name, 'zh-Hant-TW')
+    );
+  }
+
+  function rosterColumns(){
+    return ['編號', '里別', '鄰別', '姓名', '身分證字號', '戶籍地址', ...ROSTER_KINDS[rosterDocument.kind].extraColumns];
+  }
+
+  function rosterValues(record, index){
+    const blanks = ROSTER_KINDS[rosterDocument.kind].extraColumns.map(() => '');
+    return [index + 1, record.village, record.neighborhood + ' 鄰', record.name, record.id, record.address, ...blanks];
+  }
+
+  function prepareRosterDocument(button, kind){
+    const area = rosterArea(button);
+    const category = rosterCategory(button);
+    const records = area.villages.flatMap(village =>
+      generatedRosters.get(area.county + '|' + area.town + '|' + village) || demoHouseholdRecords(area.county, area.town, village)
+    );
+    rosterDocument = {
+      kind,
+      title: ROSTER_KINDS[kind].title,
+      area: area.county + area.town + area.villageText + (category ? '（' + category + '回饋範圍）' : ''),
+      records: sortRosterRecords(records)
+    };
+  }
+
+  function openRosterDocument(button, kind){
+    prepareRosterDocument(button, kind);
+    document.getElementById('rosterDocTitle').textContent = rosterDocument.title;
+    document.getElementById('rosterDocArea').textContent = rosterDocument.area;
+    const header = document.createElement('tr');
+    rosterColumns().forEach(column => header.appendChild(document.createElement('th')).textContent = column);
+    document.getElementById('rosterDocHead').replaceChildren(header);
+    renderRosterDocument(1);
+    document.getElementById('rosterDocModal').classList.add('open');
+  }
+
+  function downloadRoster(button, kind, format){
+    prepareRosterDocument(button, kind);
+    if(format === 'pdf') printRosterPdf();
+    else downloadRosterExcel();
+  }
+
+  function closeRosterDocument(){
+    document.getElementById('rosterDocModal').classList.remove('open');
+  }
+
+  function renderRosterDocument(page){
+    const records = rosterDocument.records;
+    const pages = Math.max(1, Math.ceil(records.length / ROSTER_PAGE_SIZE));
+    rosterDocumentPage = Math.min(pages, Math.max(1, page));
+    const start = (rosterDocumentPage - 1) * ROSTER_PAGE_SIZE;
+    const rows = records.slice(start, start + ROSTER_PAGE_SIZE).map((record, offset) => {
+      const row = document.createElement('tr');
+      rosterValues(record, start + offset).forEach(value => row.insertCell().textContent = value);
+      return row;
+    });
+    document.getElementById('rosterDocRows').replaceChildren(...rows);
+    document.getElementById('rosterDocPageInfo').textContent = '第 ' + rosterDocumentPage + ' / ' + pages + ' 頁｜共 ' + records.length + ' 筆';
+    document.getElementById('rosterDocPrevious').disabled = rosterDocumentPage === 1;
+    document.getElementById('rosterDocNext').disabled = rosterDocumentPage === pages;
+  }
+
+  function rosterFileName(extension){
+    return rosterDocument.title + '_' + rosterDocument.area + '.' + extension;
+  }
+
+  function downloadRosterExcel(){
+    const csvCell = value => {
+      const text = /^[=+\-@]/.test(String(value)) ? "'" + value : String(value);
+      return '"' + text.replaceAll('"', '""') + '"';
+    };
+    const lines = [rosterColumns(), ...rosterDocument.records.map(rosterValues)].map(values => values.map(csvCell).join(','));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    link.download = rosterFileName('csv');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  function printRosterPdf(){
+    const escapeHtml = value => String(value).replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]);
+    const records = rosterDocument.records;
+    const pages = Math.max(1, Math.ceil(records.length / ROSTER_PAGE_SIZE));
+    const header = '<tr>' + rosterColumns().map(column => '<th>' + escapeHtml(column) + '</th>').join('') + '</tr>';
+    const content = Array.from({length: pages}, (_, page) => {
+      const start = page * ROSTER_PAGE_SIZE;
+      const rows = records.slice(start, start + ROSTER_PAGE_SIZE).map((record, offset) =>
+        '<tr>' + rosterValues(record, start + offset).map(value => '<td>' + escapeHtml(value) + '</td>').join('') + '</tr>'
+      ).join('');
+      return '<section><h1>' + escapeHtml(rosterDocument.title) + '</h1><p>' + escapeHtml(rosterDocument.area) +
+        '｜第 ' + (page + 1) + ' / ' + pages + ' 頁</p><table><thead>' + header + '</thead><tbody>' + rows + '</tbody></table></section>';
+    }).join('');
+    const frame = document.createElement('iframe');
+    frame.title = '名冊 PDF 列印';
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;';
+    frame.srcdoc = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>' + escapeHtml(rosterFileName('pdf')) +
+      '</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Microsoft JhengHei",sans-serif;font-size:11pt;margin:0}' +
+      'section{break-after:page}section:last-child{break-after:auto}h1{font-size:15pt;margin:0 0 4px}p{margin:0 0 8px}' +
+      'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:4px 6px;height:24px;text-align:left}th{background:#eee}</style></head><body>' +
+      content + '</body></html>';
+    frame.onload = () => {
+      frame.contentWindow.addEventListener('afterprint', () => frame.remove());
+      frame.contentWindow.print();
+    };
+    document.body.appendChild(frame);
+  }
+
+  // 範例 PDF：示範已上傳的受領清冊可直接下載
+  function samplePdfUrl(){
+    const text = 'BT /F1 18 Tf 72 760 Td (Sample receipt roster) Tj ET';
+    const objects = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      '<< /Length ' + text.length + ' >>\nstream\n' + text + '\nendstream',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets = objects.map((object, index) => {
+      const offset = pdf.length;
+      pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
+      return offset;
+    });
+    const xref = pdf.length;
+    pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n' +
+      offsets.map(offset => String(offset).padStart(10, '0') + ' 00000 n \n').join('') +
+      'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    return URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+  }
+  const samplePdf = samplePdfUrl();
+  document.querySelectorAll('a[data-sample-pdf]').forEach(link => link.href = samplePdf);
+  const sampleCsv = URL.createObjectURL(new Blob(['\ufeff編號,姓名,身分證字號,回饋金額\r\n1,示範受領人,A123456789,1600\r\n'], { type: 'text/csv;charset=utf-8' }));
+  document.querySelectorAll('a[data-sample-file]').forEach(link => link.href = sampleCsv);
+
+  // 可拖曳多檔上傳
+  window.addEventListener('dragover', event => event.preventDefault());
+  window.addEventListener('drop', event => event.preventDefault());
+
+  function setupDropZone(zone, onChange){
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = zone.dataset.accept;
+    input.hidden = true;
+    const list = document.createElement('ul');
+    list.className = 'drop-files';
+    const message = document.createElement('p');
+    message.className = 'drop-error';
+    message.setAttribute('role', 'alert');
+    zone.after(input, list, message);
+    zone.files = [];
+    const enabled = () => zone.getAttribute('aria-disabled') !== 'true';
+    const render = () => {
+      list.replaceChildren(...zone.files.map(file => {
+        const item = document.createElement('li');
+        item.appendChild(document.createElement('span')).textContent = file.name;
+        const remove = item.appendChild(document.createElement('button'));
+        remove.type = 'button';
+        remove.className = 'btn-fn';
+        remove.textContent = '移除';
+        remove.addEventListener('click', () => {
+          zone.files = zone.files.filter(selected => selected !== file);
+          render();
+        });
+        return item;
+      }));
+      onChange();
+    };
+    const addFiles = files => {
+      const errors = [];
+      const extensions = zone.dataset.accept.split(',');
+      for(const file of files){
+        if(!extensions.some(extension => file.name.toLowerCase().endsWith(extension))) errors.push(file.name + '：檔案格式不符');
+        else if(file.size > Number(zone.dataset.maxMb) * 1024 * 1024) errors.push(file.name + '：超過 ' + zone.dataset.maxMb + ' MB');
+        else if(!zone.files.some(selected => selected.name === file.name && selected.size === file.size && selected.lastModified === file.lastModified)) zone.files.push(file);
+      }
+      message.textContent = errors.join('；');
+      render();
+    };
+    zone.addEventListener('click', () => { if(enabled()) input.click(); });
+    zone.addEventListener('keydown', event => {
+      if(enabled() && (event.key === 'Enter' || event.key === ' ')){
+        event.preventDefault();
+        input.click();
+      }
+    });
+    input.addEventListener('change', () => {
+      addFiles(input.files);
+      input.value = '';
+    });
+    zone.addEventListener('dragover', () => { if(enabled()) zone.classList.add('dragging'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragging'));
+    zone.addEventListener('drop', event => {
+      zone.classList.remove('dragging');
+      if(enabled()) addFiles(event.dataTransfer.files);
+    });
+    zone.clearFiles = () => {
+      zone.files = [];
+      message.textContent = '';
+      render();
+    };
+  }
+
+  // 回饋金受領人支領資料上傳
+  const receiptPdfDrop = document.getElementById('receiptPdfDrop');
+  let receiptUpload = null;
+  setupDropZone(receiptPdfDrop, () => {});
+
+  function openUploadModal(button){
+    const area = rosterArea(button);
+    const category = rosterCategory(button);
+    receiptUpload = { area, category, eligible: Number(area.row.cells[7].textContent.replace(/,/g, '')) };
+    document.getElementById('receiptUploadForm').reset();
+    receiptPdfDrop.clearFiles();
+    document.getElementById('receiptUploadArea').textContent = area.county + area.town + area.villageText + '（' + category + '回饋範圍）';
+    document.getElementById('receiptReportTitle').textContent = category + '發放情形填報';
+    document.getElementById('receiptTotalLabel').textContent = category + '發放總額（元）';
+    document.getElementById('receiptPeopleLabel').textContent = category + '發放人數（人）';
+    document.getElementById('receiptEligible').textContent = '符合受領資格人數：' + receiptUpload.eligible.toLocaleString() + ' 人';
+    document.getElementById('receiptUploadError').textContent = '';
     document.getElementById('uploadModal').classList.add('open');
   }
+
   function closeUploadModal(){
     document.getElementById('uploadModal').classList.remove('open');
   }
-  function openOcrModal(){
-    document.getElementById('ocrModal').classList.add('open');
-    document.getElementById('ocrResult').style.display = 'none';
+
+  function confirmUpload(){
+    const amountInput = document.getElementById('receiptTotalAmount');
+    const peopleInput = document.getElementById('receiptTotalPeople');
+    const amount = Number(amountInput.value);
+    const people = Number(peopleInput.value);
+    let message = '';
+    if(!amountInput.value || !peopleInput.value || !amountInput.validity.valid || !peopleInput.validity.valid){
+      message = '請以 0 以上的整數填報發放總額及發放人數。';
+    } else if(people > receiptUpload.eligible){
+      message = '發放人數不得超過符合受領資格人數 ' + receiptUpload.eligible.toLocaleString() + ' 人。';
+    } else if((amount === 0) !== (people === 0)){
+      message = '發放總額與發放人數須同為 0，或同時大於 0。';
+    } else if(!receiptPdfDrop.files.length){
+      message = '請至少上傳 1 個受領人受領清冊 PDF。';
+    }
+    document.getElementById('receiptUploadError').textContent = message;
+    if(message) return;
+    const links = document.createElement('div');
+    links.className = 'file-links';
+    receiptPdfDrop.files.forEach(file => {
+      const link = links.appendChild(document.createElement('a'));
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      link.textContent = file.name;
+    });
+    receiptUpload.area.row.cells[9].replaceChildren(links);
+    closeUploadModal();
+    alert('已收到' + receiptUpload.category + '發放總額 NT$ ' + amount.toLocaleString() + '、發放人數 ' + people.toLocaleString() + ' 人及 ' +
+      receiptPdfDrop.files.length + ' 個受領清冊 PDF。系統比對完成後，該行政區受領狀態將更新為「已完成」。');
   }
+
+  // 戶政名冊影像辨識
+  const OCR_TYPES = { register: '戶政設籍名冊', moves: '住址變更名冊', deaths: '死亡名冊' };
+  const ocrZones = Object.fromEntries(Array.from(document.querySelectorAll('#ocrModal [data-ocr-type]'), zone => [zone.dataset.ocrType, zone]));
+  let ocrRecords = [];
+  Object.values(ocrZones).forEach(zone => setupDropZone(zone, resetOcrResult));
+
+  function openOcrModal(){
+    const city = document.getElementById('ocrCity');
+    if(city.options.length === 1){
+      setOcrOptions(city, '請選擇縣市', ocrAreas.map(area => area[0]));
+    }
+    document.getElementById('ocrModal').classList.add('open');
+  }
+
   function closeOcrModal(){
     document.getElementById('ocrModal').classList.remove('open');
   }
+
+  function changeOcrArea(level){
+    const city = document.getElementById('ocrCity');
+    const town = document.getElementById('ocrTown');
+    const village = document.getElementById('ocrVillage');
+    const cityAreas = ocrAreas.filter(area => area[0] === city.value);
+    if(level === 'city'){
+      setOcrOptions(town, '請選擇鄉鎮市區', cityAreas.map(area => area[1]));
+    }
+    if(level !== 'village'){
+      setOcrOptions(village, '請選擇里別', cityAreas.filter(area => area[1] === town.value).map(area => area[2]));
+    }
+    Object.values(ocrZones).forEach(zone => {
+      zone.setAttribute('aria-disabled', String(!village.value));
+      zone.clearFiles();
+    });
+  }
+
+  function resetOcrResult(){
+    ocrRecords = [];
+    document.getElementById('ocrResult').hidden = true;
+    document.querySelectorAll('#ocrStats .v').forEach(metric => metric.textContent = '—');
+    document.getElementById('ocrStart').disabled = !document.getElementById('ocrVillage').value || !ocrZones.register.files.length;
+  }
+
+  function checkOcrRecords(){
+    const active = ocrRecords.filter(record => !record.excluded);
+    return ocrRecords.map(record => {
+      if(record.excluded) return '';
+      const error = idError(record.id);
+      if(error) return error;
+      const duplicate = active.find(other => other !== record && other.type === record.type && other.id === record.id);
+      return duplicate ? '與「' + duplicate.source + '」身分證字號重複' : '';
+    });
+  }
+
+  function updateOcrChecks(){
+    const errors = checkOcrRecords();
+    ocrRecords.forEach((record, index) => {
+      if(!record.statusCell) return;
+      record.statusCell.textContent = record.excluded ? '已排除' : errors[index] || '已修正，檢核通過';
+      record.statusCell.style.color = errors[index] ? '#c0392b' : '#1f8a53';
+    });
+    const unresolved = errors.filter(Boolean).length;
+    document.getElementById('ocrConfirmHint').textContent = unresolved
+      ? '尚有 ' + unresolved + ' 筆待處理，請修正身分證字號或勾選排除。'
+      : '錯誤資料均已人工確認，可生成名冊。';
+    document.getElementById('ocrConfirm').disabled = unresolved > 0;
+  }
+
   function runOcrDemo(){
-    const file = document.getElementById('ocrFile').files[0];
-    if(!file){ alert('請先選擇戶政機關提供的掃描檔。'); return; }
-    document.getElementById('ocrResult').style.display = 'block';
+    const county = document.getElementById('ocrCity').value;
+    const town = document.getElementById('ocrTown').value;
+    const village = document.getElementById('ocrVillage').value;
+    if(!village || !ocrZones.register.files.length) return;
+
+    const source = (type, index) => {
+      const files = ocrZones[type].files;
+      const page = Math.floor(index / ROSTER_PAGE_SIZE);
+      return files[page % files.length].name + '／第 ' + (page + 1) + ' 頁第 ' + (index % ROSTER_PAGE_SIZE + 1) + ' 列';
+    };
+    const register = demoHouseholdRecords(county, town, village).map((record, index) => ({ ...record, type: 'register', source: source('register', index) }));
+    register[3].id = register[3].id.slice(0, 9) + (Number(register[3].id[9]) + 1) % 10;
+    register[6].id = '0' + register[6].id.slice(1);
+    register.push({ ...register[2], source: source('register', register.length) });
+    const records = [...register];
+    if(ocrZones.moves.files.length){
+      records.push({ ...register[1], type: 'moves', change: '遷出', source: source('moves', 0) });
+      records.push({
+        village, neighborhood: 1, name: '趙○安', id: makeDemoId(county, textSeed(village) + 17),
+        address: county + town + village + '1鄰○○街8號', type: 'moves', change: '遷入', source: source('moves', 1)
+      });
+    }
+    if(ocrZones.deaths.files.length){
+      records.push({ ...register[8], type: 'deaths', source: source('deaths', 0) });
+      records.push({ ...register[9], id: register[9].id.slice(0, 9), type: 'deaths', source: source('deaths', 1) });
+    }
+    ocrRecords = records.map(record => ({ ...record, excluded: false }));
+
+    const initialErrors = checkOcrRecords();
+    const rows = ocrRecords.flatMap((record, index) => {
+      if(!initialErrors[index]) return [];
+      const row = document.createElement('tr');
+      row.insertCell().textContent = OCR_TYPES[record.type] + (record.change ? '（' + record.change + '）' : '');
+      row.insertCell().textContent = record.source;
+      row.insertCell().textContent = record.name;
+      const idInput = row.insertCell().appendChild(document.createElement('input'));
+      idInput.type = 'text';
+      idInput.value = record.id;
+      idInput.setAttribute('aria-label', record.source + ' 身分證字號');
+      idInput.style.minWidth = '120px';
+      idInput.addEventListener('input', () => {
+        record.id = idInput.value.trim().toUpperCase();
+        updateOcrChecks();
+      });
+      record.statusCell = row.insertCell();
+      const exclude = document.createElement('label');
+      const checkbox = exclude.appendChild(document.createElement('input'));
+      checkbox.type = 'checkbox';
+      exclude.append(' 排除此筆');
+      exclude.style.cssText = 'display:flex;align-items:center;gap:4px;margin:0;font-weight:400;';
+      checkbox.addEventListener('change', () => {
+        record.excluded = checkbox.checked;
+        idInput.disabled = checkbox.checked;
+        updateOcrChecks();
+      });
+      row.insertCell().appendChild(exclude);
+      return [row];
+    });
+    document.getElementById('ocrErrorRows').replaceChildren(...rows);
+    const pages = Object.keys(OCR_TYPES).reduce((sum, type) =>
+      sum + Math.ceil(ocrRecords.filter(record => record.type === type).length / ROSTER_PAGE_SIZE), 0);
+    const metrics = document.querySelectorAll('#ocrStats .v');
+    [pages, ocrRecords.length, rows.length, '96.8%'].forEach((value, index) => metrics[index].textContent = value);
+    document.getElementById('ocrCheckSummary').textContent = '已自動完成身分證字號檢核（格式、檢查碼及重複資料），共 ' +
+      ocrRecords.length + ' 筆，' + rows.length + ' 筆需人工確認。';
+    updateOcrChecks();
+    document.getElementById('ocrResult').hidden = false;
   }
+
   function confirmOcrResult(){
-    const status = document.getElementById('ocrStatus');
-    status.textContent = '辨識狀態：已完成，已產生村里設籍人數與行政區比對資料';
-    status.style.color = '#197a52';
+    if(document.getElementById('ocrResult').hidden || checkOcrRecords().some(Boolean)) return;
+    const county = document.getElementById('ocrCity').value;
+    const town = document.getElementById('ocrTown').value;
+    const village = document.getElementById('ocrVillage').value;
+    const active = ocrRecords.filter(record => !record.excluded);
+    const removedIds = new Set(active.filter(record => record.type === 'deaths' || record.change === '遷出').map(record => record.id));
+    const roster = new Map();
+    active.filter(record => record.type === 'register' || record.change === '遷入').forEach(record => {
+      if(!removedIds.has(record.id)) roster.set(record.id, { village: record.village, neighborhood: record.neighborhood, name: record.name, id: record.id, address: record.address });
+    });
+    generatedRosters.set(county + '|' + town + '|' + village, [...roster.values()]);
+    addOcrDownloadRow(county, town, village, roster.size);
+    Object.values(ocrZones).forEach(zone => zone.clearFiles());
     closeOcrModal();
-    alert('OCR 辨識與人工校正已完成，現在可進行回饋範圍確認。');
+    alert('已生成' + county + town + village + '名冊，共 ' + roster.size + ' 筆，已扣除死亡及遷出資料。可於名冊下載功能取得 Excel 或 PDF 檔案。');
   }
-  function confirmUpload(){
-    closeUploadModal();
-    alert('已收到受領人名冊 Excel、免核章紙本清冊 PDF 與核章支領總表 PDF，系統將進行資料比對，比對完成後該行政區受領狀態將更新為「已完成」。');
+
+  function addOcrDownloadRow(county, town, village, count){
+    const table = document.getElementById('ocrDownloadResults');
+    if(!table) return;
+    const exists = Array.from(table.tBodies[0].rows).some(row =>
+      row.cells[0].textContent.trim() === county && row.cells[1].textContent.trim() === town && row.cells[2].textContent.trim().split('、').includes(village)
+    );
+    if(exists) return;
+    const row = table.tBodies[0].insertRow();
+    [county, town, village, count.toLocaleString()].forEach(value => row.insertCell().textContent = value);
+    row.cells[3].className = 'col-num';
+    const actions = row.insertCell().appendChild(document.createElement('div'));
+    actions.className = 'fn-cell';
+    for(const label of ['👁 檢視', '⬇ 下載']){
+      const button = actions.appendChild(document.createElement('button'));
+      button.type = 'button';
+      button.className = 'btn-fn';
+      button.textContent = label;
+      button.addEventListener('click', () => openRosterDocument(button, 'household'));
+    }
+    ocrDownloadRows.push(row);
+    setOcrOptions(ocrDownloadCity, '全部縣市', ocrDownloadRows.map(downloadRow => downloadRow.cells[0].textContent.trim()));
+    clearOcrDownloadSearch();
   }
 
   document.querySelectorAll('.tabs li').forEach(tab=>{
@@ -2148,8 +2927,17 @@
       document.getElementById('currentPageTitle').textContent = tab.textContent.trim();
     });
   });
+  const stageNext = {t2:'t4',t3:'t2',t4:'t5',t5:'t6',t6:'t7',t7:null};
+  document.querySelectorAll('.panel.workflow-page,#t3').forEach(panel=>{
+    const footer = document.createElement('div');
+    footer.className = 'actions stage-footer';
+    footer.style.cssText = 'justify-content:flex-end;margin-top:20px;gap:12px;';
+    const nextTab = stageNext[panel.id];
+    footer.innerHTML = `<button class="btn btn-outline" onclick="alert('已儲存目前頁面資料。')">儲存</button>${nextTab ? `<button class="btn btn-primary" onclick="document.querySelector('.tabs li[data-tab=\'${nextTab}\']').click()">下一步</button>` : `<button class="btn btn-primary" onclick="alert('本階段已完成。')">下一步</button>`}`;
+    panel.appendChild(footer);
+  });
 
-  document.querySelectorAll('#t2 tbody tr,#t3 tbody tr,#t4 tbody tr,#t5 tbody tr,#t6 tbody tr').forEach(row=>{
+  document.querySelectorAll('#t2 tbody tr,#t3 tbody tr:not(.bonus-table tr),#t4 tbody tr,#t5 tbody tr:not(.bonus-table tr),#t6 tbody tr:not(#recipientSearchRows tr)').forEach(row=>{
     row.style.display = row.textContent.includes('東區') ? '' : 'none';
   });
   document.querySelectorAll('#t4 tbody').forEach(tbody=>{
@@ -2158,7 +2946,7 @@
       if(row.style.display !== 'none') row.querySelector('.col-no').textContent = number++;
     });
   });
-  document.querySelectorAll('#t2 table,#t3 table,#t4 table,#t5 table,#t6 table').forEach(table=>{
+  document.querySelectorAll('#t2 table,#t3 table:not(.bonus-table),#t4 table,#t5 table:not(.bonus-table),#t6 table').forEach(table=>{
     let number = 1;
     table.querySelectorAll(':scope > tbody > tr').forEach(row=>{
       if(row.style.display === 'none') return;
@@ -2166,31 +2954,7 @@
       if(firstCell && /^\d+$/.test(firstCell.textContent.trim())) firstCell.textContent = number++;
     });
   });
-  document.querySelectorAll('#t3 .table-wide').forEach(table=>{
-    const headers = table.querySelectorAll('thead th');
-    headers[4].textContent = '公所行政作業費';
-    headers[5].textContent = '';
-    headers[6].textContent = '受領人每人平均可分配金額';
-    headers[7].textContent = '';
-    table.querySelectorAll('tbody tr').forEach(row=>{
-      const cells = row.querySelectorAll('td');
-      cells[4].textContent = cells[5].textContent;
-      cells[5].textContent = '';
-      cells[6].textContent = cells[7].textContent;
-      cells[7].textContent = '';
-    });
-    table.querySelectorAll('tr').forEach(row=>{
-      const cells = row.children;
-      if(cells[7]) cells[7].remove();
-      if(cells[5]) cells[5].remove();
-    });
-    const colgroup = table.querySelector('colgroup');
-    if(colgroup){
-      const cols = colgroup.children;
-      if(cols[7]) cols[7].remove();
-      if(cols[5]) cols[5].remove();
-    }
-  });
+  runTrial();
 </script>
 
 
